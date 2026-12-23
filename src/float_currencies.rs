@@ -374,13 +374,17 @@ impl fmt::Display for FloatCurrencies {
         }
         
         fn print_metal(f: &mut fmt::Formatter, metal: f32) -> fmt::Result {
-            let int = metal as Currency;
-            let frac = ((metal - int as f32) * 100.0).round() as u8;
+            // Rounding first lets 1.999 carry into the whole part. An `f64` holds any `f32` exactly.
+            let hundredths = (metal as f64 * 100.0).round();
+            // The whole part of -0.33 is 0, which has no sign of its own.
+            let sign = if hundredths < 0.0 { "-" } else { "" };
+            let int = (hundredths / 100.0).trunc().abs() as Currency;
+            let frac = (hundredths % 100.0).abs() as u8;
             
             if frac == 0 {
-                write!(f, "{int} ref")
+                write!(f, "{sign}{int} ref")
             } else {
-                write!(f, "{int}.{frac:02} ref")
+                write!(f, "{sign}{int}.{frac:02} ref")
             }
         }
         
@@ -480,6 +484,16 @@ impl serde::Serialize for FloatCurrencies {
 mod tests {
     use super::*;
     use crate::ref_to_weps;
+    
+    #[test]
+    fn formats_negative_and_carried_metal() {
+        let format = |metal| FloatCurrencies { keys: 0.0, metal }.to_string();
+        
+        assert_eq!(format(-1.33), "-1.33 ref");
+        assert_eq!(format(-0.33), "-0.33 ref");
+        assert_eq!(format(1.999), "2 ref");
+        assert_eq!(format(1.33), "1.33 ref");
+    }
     
     #[test]
     fn to_weapons_correct() {
