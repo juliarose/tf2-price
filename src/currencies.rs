@@ -609,13 +609,15 @@ impl fmt::Display for Currencies {
         }
         
         fn format_metal(f: &mut fmt::Formatter, weapons: Currency) -> fmt::Result {
-            let int = weapons / ONE_REF;
-            let frac = (weapons.abs() % ONE_REF) * 100 / ONE_REF;
+            // The whole part of -0.33 is 0, which has no sign of its own.
+            let sign = if weapons < 0 { "-" } else { "" };
+            let int = (weapons / ONE_REF).abs();
+            let frac = (weapons % ONE_REF).abs() * 100 / ONE_REF;
             
             if frac == 0 {
-                write!(f, "{int} ref")
+                write!(f, "{sign}{int} ref")
             } else {
-                write!(f, "{int}.{frac:02} ref")
+                write!(f, "{sign}{int}.{frac:02} ref")
             }
         }
         
@@ -713,6 +715,20 @@ mod tests {
     use super::*;
     use crate::ref_to_weps;
 
+    #[test]
+    fn formats_negative_metal() {
+        assert_eq!(Currencies { keys: 0, weapons: -6 }.to_string(), "-0.33 ref");
+        assert_eq!(Currencies { keys: -2, weapons: -24 }.to_string(), "-2 keys, -1.33 ref");
+        // The absolute value of this one doesn't fit in a `Currency`.
+        assert!(Currencies { keys: 0, weapons: Currency::MIN }.to_string().starts_with(&(Currency::MIN / 18).to_string()));
+        
+        for weapons in -1000..1000 {
+            let currencies = Currencies { keys: 1, weapons };
+            
+            assert_eq!(currencies.to_string().parse::<Currencies>().unwrap(), currencies);
+        }
+    }
+    
     #[test]
     fn currencies_equal() {
         assert_eq!(
