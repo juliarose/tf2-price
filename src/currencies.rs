@@ -282,7 +282,8 @@ impl Currencies {
             // No rounding needed if the metal value is an even number.
             Rounding::DownScrap if weapons % 2 != 0 => weapons - 1,
             Rounding::Refined => {
-                let value = weapons + (ONE_REF / 2);
+                // Dropping the remainder moves toward zero, so half a refined is added away from zero.
+                let value = weapons + (ONE_REF / 2) * weapons.signum();
                 
                 value - (value % ONE_REF)
             },
@@ -727,6 +728,15 @@ mod tests {
             
             assert_eq!(currencies.to_string().parse::<Currencies>().unwrap(), currencies);
         }
+    }
+    
+    #[test]
+    fn rounds_negative_metal_to_nearest_refined() {
+        let round = |weapons| Currencies { keys: 0, weapons }.round(&Rounding::Refined).weapons;
+        
+        assert_eq!(round(ref_to_weps!(23.55)), ref_to_weps!(24));
+        assert_eq!(round(ref_to_weps!(-23.55)), ref_to_weps!(-24));
+        assert_eq!(round(ref_to_weps!(-23.44)), ref_to_weps!(-23));
     }
     
     #[test]
