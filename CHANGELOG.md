@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.1 (2026-12-25)
+
+### Fixed
+- Keep the sign when formatting negative metal <https://github.com/juliarose/tf2-price/pull/1>.
+- Fix formatting of negative and rounded up metal in FloatCurrencies <https://github.com/juliarose/tf2-price/pull/1>.
+- Round negative metal to the nearest refined <https://github.com/juliarose/tf2-price/pull/1>.
+
+
 ## 0.14.0 (2025-08-20)
 
 ### Added

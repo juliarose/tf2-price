@@ -67,7 +67,7 @@ pub use constants::{ONE_REF, ONE_REC, ONE_SCRAP, ONE_WEAPON};
 /// macros in Rust can increase compilation time and binary size, so don't overuse them. Prefer
 /// using the constants provided from this crate.
 /// 
-/// The algorithm for this macro is simply `($a as f32 * 18.0_f32).round() as i64`.
+/// The formula for this macro is simply `($a as f32 * 18.0_f32).round() as i64`.
 /// 
 /// # Examples
 /// ```
@@ -91,7 +91,7 @@ macro_rules! ref_to_weps {
 /// macros in Rust can increase compilation time and binary size, so don't overuse them. Prefer
 /// using the constants provided from this crate.
 /// 
-/// The algorithm for this macro is simply `($a as f32 * 18.0_f32).round() as i32`.
+/// The formula for this macro is simply `($a as f32 * 18.0_f32).round() as i32`.
 /// 
 /// # Examples
 /// ```
@@ -112,8 +112,6 @@ macro_rules! ref_to_weps {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    
     #[test]
     fn metal_macro() {
         assert_eq!(ref_to_weps!(1.0), 18);
