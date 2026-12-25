@@ -1,12 +1,14 @@
 # Changelog
 
-## 0.14.1 (2026-12-25)
+## 0.15.0 (2026-12-25)
 
 ### Fixed
 - Keep the sign when formatting negative metal <https://github.com/juliarose/tf2-price/pull/1>.
 - Fix formatting of negative and rounded up metal in FloatCurrencies <https://github.com/juliarose/tf2-price/pull/1>.
 - Round negative metal to the nearest refined <https://github.com/juliarose/tf2-price/pull/1>.
 
+### Changed
+- `b32` feature renamed to `i32`.
 
 ## 0.14.0 (2025-08-20)
 

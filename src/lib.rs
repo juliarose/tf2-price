@@ -62,7 +62,7 @@ pub use helpers::{
 };
 pub use constants::{ONE_REF, ONE_REC, ONE_SCRAP, ONE_WEAPON};
 
-#[cfg(not(feature = "b32"))]
+#[cfg(not(feature = "i32"))]
 /// Converts a refined metal value into weapons. While this method is convenient, keep in mind that
 /// macros in Rust can increase compilation time and binary size, so don't overuse them. Prefer
 /// using the constants provided from this crate.
@@ -86,7 +86,7 @@ macro_rules! ref_to_weps {
     }
 }
 
-#[cfg(feature = "b32")]
+#[cfg(feature = "i32")]
 /// Converts a refined metal value into weapons. While this method is convenient, keep in mind that
 /// macros in Rust can increase compilation time and binary size, so don't overuse them. Prefer
 /// using the constants provided from this crate.
