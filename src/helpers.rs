@@ -79,21 +79,34 @@ pub fn strict_f32_to_currency(value: f32) -> Option<Currency> {
     None
 }
 
-/// Parses currencies from a string.
+/// Takes the raw numeric string values from a currency string.
+/// 
+/// Must be a valid currency string containing keys and/or metal. Order of currencies is agnostic.
+/// 
+/// For example, the string `"1 key, 2 ref"` would be parsed into `Ok((Some("1"), Some("2")))`.
 fn parse_currencies(
     string: &str,
 ) -> Result<(Option<&str>, Option<&str>), ParseError> {
     let mut keys = None;
     let mut metal = None;
+    // Used for tracking the character position within the string for reporting an unexpected token.
+    let mut char_count: usize = 0;
     
+    // Iterate over each element separated by commas.
     for element in string.split(',') {
+        // Split this element at whitespace to separate the count and the currency name.
         let mut element_split = element.split_whitespace();
+        // The count should appear first.
         let count_str = element_split.next().ok_or(ParseError::MissingCount)?;
+        // The currency name should appear after the count.
         let currency_name = element_split.next().ok_or(ParseError::MissingCurrencyName)?;
         
-        // We don't expect another element after the currency name.
+        // We don't expect another element after the currency name, so if there is one, we want to 
+        // return an error.
         if let Some(token) = element_split.next() {
-            let pos = string.find(token).unwrap_or_default();
+            // Include the position of the unexpected token in the error.
+            let pos_in_element = element.find(token).unwrap_or_default();
+            let pos = char_count + pos_in_element;
             
             return Err(ParseError::UnexpectedToken {
                 span: pos..(pos + token.len()),
@@ -102,15 +115,21 @@ fn parse_currencies(
         
         if currency_name.eq_ignore_ascii_case(METAL_SYMBOL) {
             metal = Some(count_str);
-        } else if currency_name.eq_ignore_ascii_case(KEYS_SYMBOL) || currency_name.eq_ignore_ascii_case(KEY_SYMBOL) {
+        } else if currency_name.eq_ignore_ascii_case(KEYS_SYMBOL) ||
+        currency_name.eq_ignore_ascii_case(KEY_SYMBOL)
+        {
             keys = Some(count_str);
         } else {
-            let pos = string.find(currency_name).unwrap_or_default();
+            // Include the position of the unexpected token in the error.
+            let pos_in_element = element.find(currency_name).unwrap_or_default();
+            let pos = char_count + pos_in_element;
             
             return Err(ParseError::InvalidCurrencyName {
                 span: pos..(pos + currency_name.len()),
             });
         }
+        
+        char_count += element.len() + 1; // +1 for each comma separator
     }
     
     if keys.is_none() && metal.is_none() {
@@ -174,5 +193,15 @@ mod tests {
     #[test]
     fn converts_to_metal_float() {
         assert_eq!(0.33, get_metal_float_from_weapons(6));
+    }
+    
+    #[test]
+    fn unexpected_token_has_correct_span() {
+        let result = parse_currencies("1 key extra");
+
+        assert!(matches!(
+            result,
+            Err(ParseError::UnexpectedToken { span }) if span == (6..11)
+        ));
     }
 }
